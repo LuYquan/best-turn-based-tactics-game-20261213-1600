@@ -1,6 +1,10 @@
-// Board rendering v5: biome ground with drawn terrain landmarks (pines,
+// Board rendering v6: biome ground with drawn terrain landmarks (pines,
 // houses, waves, peaks) instead of glyphs, plus tactical washes in
-// colours terrain can never imitate.
+// colours terrain can never imitate. v6: the range washes are far more
+// transparent so landmarks stay visible under them; the range is read
+// from the bright tile outlines. Echo-threat tiles get a dashed violet
+// frame with corner brackets (the ECHO label itself is drawn over the
+// units in render-units.js so it is never buried under a sprite).
 import { COLS, ROWS, TILE, BOARD_X, BOARD_Y } from './config.js';
 
 export function tileRect(x, y) {
@@ -171,6 +175,8 @@ export function drawBoard(ctx, state, view) {
     }
   }
 
+  // Range washes: light tint only, so terrain landmarks show through;
+  // the bright outline of each tile carries the range reading.
   const wash = (set, fill, stroke) => {
     if (!set) return;
     for (const k of set.keys ? set.keys() : set) {
@@ -183,23 +189,35 @@ export function drawBoard(ctx, state, view) {
       ctx.strokeRect(px + 2, py + 2, TILE - 4, TILE - 4);
     }
   };
-  wash(view.attack, 'rgba(255,64,48,0.42)', 'rgba(255,150,130,0.95)');
-  wash(view.move, 'rgba(50,150,255,0.48)', 'rgba(150,215,255,0.95)');
+  wash(view.attack, 'rgba(255,64,48,0.20)', 'rgba(255,120,100,0.95)');
+  wash(view.move, 'rgba(50,150,255,0.22)', 'rgba(110,195,255,0.95)');
 
+  // Echo-threat tiles: violet tint, thick dashed frame, corner brackets.
   for (const k of view.echoThreats || []) {
     const [x, y] = k.split(',').map(Number);
     const { px, py } = tileRect(x, y);
-    ctx.fillStyle = 'rgba(150,90,255,0.40)';
+    ctx.fillStyle = 'rgba(150,90,255,0.28)';
     ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-    ctx.strokeStyle = 'rgba(205,170,255,0.95)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(216,180,254,0.98)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 4]);
     ctx.strokeRect(px + 3, py + 3, TILE - 6, TILE - 6);
     ctx.setLineDash([]);
-    ctx.fillStyle = '#e9dcff';
-    ctx.font = 'bold 11px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('ECHO', px + TILE / 2, py + 14);
+    // Corner brackets, like a target reticle.
+    ctx.strokeStyle = '#f3e8ff';
+    ctx.lineWidth = 3.5;
+    const b = 11;
+    const corners = [
+      [px + 2, py + 2, 1, 1], [px + TILE - 2, py + 2, -1, 1],
+      [px + 2, py + TILE - 2, 1, -1], [px + TILE - 2, py + TILE - 2, -1, -1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * b, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * b);
+      ctx.stroke();
+    }
   }
 
   if (view.hover) {

@@ -1,6 +1,10 @@
-// Unit rendering v5: little soldiers with heads, cloaks and class
+// Unit rendering v6: little soldiers with heads, cloaks and class
 // weapons instead of glyph discs; ghosts are translucent copies of the
-// soldier who will repeat the strike.
+// soldier who will repeat the strike. v6 makes the ghost mechanic read
+// at first glance: ghosts are saturated violet, drawn over the living
+// unit on their tile (offset so both silhouettes show), ringed with a
+// dashed halo, labelled ECHO on top of everything, and tied to their
+// owner by a dashed arrow — "this soldier's ghost strikes there next".
 import { TILE, PLAYER_BLUE, ENEMY_RED, PAPER } from './config.js';
 import { tileRect } from './render-board.js';
 
@@ -14,18 +18,18 @@ function pick(list, seed) {
 // Draw one soldier centred at (cx, feetY). s scales the ~44px figure.
 export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
   const player = unit.side === 'player';
-  const main = ghost ? (player ? '#a8c8ff' : '#ffb0a8')
+  const main = ghost ? (player ? '#b3a6ff' : '#f0a6c8')
     : player ? PLAYER_BLUE : ENEMY_RED;
   const dark = ghost ? main : player ? '#24508f' : '#7e2422';
   const seed = (unit.id ?? 0) * 31 + unit.x * 7 + unit.y * 13;
   ctx.save();
-  if (ghost) ctx.globalAlpha = 0.55;
+  if (ghost) ctx.globalAlpha = 0.82;
   ctx.translate(cx, feetY);
   ctx.scale(s, s);
   if (!player) ctx.scale(-1, 1);
 
   // Shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillStyle = ghost ? 'rgba(124,58,237,0.45)' : 'rgba(0,0,0,0.35)';
   ctx.beginPath();
   ctx.ellipse(0, 1, 15, 4.5, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -56,7 +60,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
     ctx.fillStyle = dark;
     ctx.fillRect(-7, -13, 5.5, 12);
     ctx.fillRect(2, -13, 5.5, 12);
-    ctx.fillStyle = '#2c2015';
+    ctx.fillStyle = ghost ? main : '#2c2015';
     ctx.fillRect(-8, -2.5, 7, 3);
     ctx.fillRect(1.5, -2.5, 7, 3);
   }
@@ -82,7 +86,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
   ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
   ctx.fillRect(-8, torsoTop + 3, 16, 3.5);
-  ctx.fillStyle = '#3a2a18';
+  ctx.fillStyle = ghost ? main : '#3a2a18';
   ctx.fillRect(-6.5, -16, 13, 3.5);
   ctx.fillStyle = '#ffd94d';
   ctx.fillRect(-2, -16, 4, 3.5);
@@ -137,8 +141,8 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
   ctx.moveTo(6, torsoTop + 5);
   ctx.lineTo(13, torsoTop + 12);
   ctx.stroke();
-  ctx.strokeStyle = ghost ? '#e9dcff' : '#d7dde3';
-  ctx.fillStyle = ghost ? '#e9dcff' : '#d7dde3';
+  ctx.strokeStyle = ghost ? '#f3e8ff' : '#d7dde3';
+  ctx.fillStyle = ghost ? '#f3e8ff' : '#d7dde3';
   const wx = 13;
   const wy = torsoTop + 12;
   switch (unit.classId) {
@@ -146,7 +150,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
     case 'lance':
     case 'rider':
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = ghost ? '#e9dcff' : '#7a5a34';
+      ctx.strokeStyle = ghost ? '#f3e8ff' : '#7a5a34';
       ctx.beginPath();
       ctx.moveTo(wx - 4, wy + 14);
       ctx.lineTo(wx + 7, wy - 20);
@@ -160,7 +164,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
       break;
     case 'archer':
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = ghost ? '#e9dcff' : '#7a5a34';
+      ctx.strokeStyle = ghost ? '#f3e8ff' : '#7a5a34';
       ctx.beginPath();
       ctx.arc(wx + 2, wy - 4, 13, -1.2, 1.2);
       ctx.stroke();
@@ -175,7 +179,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
     case 'oracle':
     case 'cleric':
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = ghost ? '#e9dcff' : '#7a5a34';
+      ctx.strokeStyle = ghost ? '#f3e8ff' : '#7a5a34';
       ctx.beginPath();
       ctx.moveTo(wx, wy + 12);
       ctx.lineTo(wx + 3, wy - 16);
@@ -209,7 +213,7 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
       ctx.beginPath();
       ctx.ellipse(wx + 4, wy + 2, 7, 9, 0.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = ghost ? '#e9dcff' : '#7a5a34';
+      ctx.strokeStyle = ghost ? '#f3e8ff' : '#7a5a34';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(wx + 8, wy - 4);
@@ -233,14 +237,51 @@ export function drawSprite(ctx, unit, cx, feetY, s = 1, ghost = false) {
 }
 
 export function drawUnits(ctx, state, view) {
-  // Ghosts first: the soldier who will repeat the strike, standing on
-  // the tile it will land on.
-  for (const unit of state.units) {
-    if (unit.hp <= 0 || !unit.lastAttack) continue;
-    const { px, py } = tileRect(unit.lastAttack.x, unit.lastAttack.y);
-    drawSprite(ctx, unit, px + TILE / 2, py + TILE - 10, 0.92, true);
+  const ghosts = state.units.filter((u) => u.hp > 0 && u.lastAttack);
+
+  // Dashed violet arrows from each soldier to the tile its ghost will
+  // strike next round — the repeat-attack promise, drawn on the board.
+  for (const unit of ghosts) {
+    const from = tileRect(unit.x, unit.y);
+    const to = tileRect(unit.lastAttack.x, unit.lastAttack.y);
+    const x1 = from.px + TILE / 2;
+    const y1 = from.py + TILE / 2;
+    const x2 = to.px + TILE / 2;
+    const y2 = to.py + TILE / 2;
+    if (x1 === x2 && y1 === y2) continue;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    // Stop short of both sprites so the arrow points at the ghost tile.
+    const sx = x1 + Math.cos(ang) * 20;
+    const sy = y1 + Math.sin(ang) * 20;
+    const ex = x2 - Math.cos(ang) * 24;
+    const ey = y2 - Math.sin(ang) * 24;
+    ctx.strokeStyle = 'rgba(76,29,149,0.85)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.strokeStyle = '#d8b4fe';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#d8b4fe';
+    ctx.strokeStyle = 'rgba(76,29,149,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x2 - Math.cos(ang) * 14, y2 - Math.sin(ang) * 14);
+    ctx.lineTo(ex + Math.cos(ang + 2.5) * 11, ey + Math.sin(ang + 2.5) * 11);
+    ctx.lineTo(ex + Math.cos(ang - 2.5) * 11, ey + Math.sin(ang - 2.5) * 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
   }
 
+  // Living soldiers.
   const sorted = [...state.units].sort((a, b) => a.y - b.y);
   for (const unit of sorted) {
     if (unit.hp <= 0) continue;
@@ -260,7 +301,32 @@ export function drawUnits(ctx, state, view) {
     ctx.lineTo(px + 4, py + 12);
     ctx.closePath();
     ctx.fill();
+  }
 
+  // Ghosts over the living: halo ring at the feet, then the violet
+  // soldier offset right so the unit underneath still shows.
+  for (const unit of ghosts) {
+    const { px, py } = tileRect(unit.lastAttack.x, unit.lastAttack.y);
+    const gx = px + TILE / 2 + 11;
+    const gy = py + TILE - 10;
+    ctx.fillStyle = 'rgba(167,139,250,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(gx, gy - 1, 24, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c4b5fd';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.ellipse(gx, gy - 1, 23, 9.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawSprite(ctx, unit, gx, gy, 0.92, true);
+  }
+
+  // HP bars last among the figures, so no ghost boot covers the numbers.
+  for (const unit of sorted) {
+    if (unit.hp <= 0) continue;
+    const { px, py } = tileRect(unit.x, unit.y);
     const bw = TILE - 10;
     const bx = px + 5;
     const by = py + TILE - 12;
@@ -272,7 +338,26 @@ export function drawUnits(ctx, state, view) {
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${unit.hp}/${unit.maxHp}`, cx, by + 4.5);
+    ctx.fillText(`${unit.hp}/${unit.maxHp}`, px + TILE / 2, by + 4.5);
   }
+
+  // ECHO labels on the very top layer: dark violet pill, never buried.
+  for (const unit of ghosts) {
+    const { px, py } = tileRect(unit.lastAttack.x, unit.lastAttack.y);
+    const cx = px + TILE / 2;
+    ctx.fillStyle = 'rgba(46,16,101,0.94)';
+    ctx.strokeStyle = '#c4b5fd';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - 24, py + 1, 48, 16, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f3e8ff';
+    ctx.font = 'bold 11px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ECHO', cx, py + 9.5);
+  }
+  ctx.lineWidth = 1;
   void view;
 }

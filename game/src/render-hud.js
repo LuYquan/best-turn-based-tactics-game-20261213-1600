@@ -1,6 +1,8 @@
-// HUD v5: title strip, a right rail that is always full (unit card with
+// HUD v6: title strip, a right rail that is always full (unit card with
 // portrait sprite, damage forecast, battle log), force counts under the
 // board, and the Echo Rule spelled out in a banner every frame.
+// v6 fix: unit-card lines auto-shrink to fit the panel — the stat line
+// ("ATK .. DEF .. MOVE .. RNG ..") used to run past the right edge.
 import { VIEW_W, VIEW_H, PAPER, TOTAL_VARIANTS } from './config.js';
 import { classById } from './unit-classes.js';
 import { terrainAt } from './terrain.js';
@@ -16,6 +18,18 @@ function panel(ctx, x, y, w, h, accent) {
   ctx.fill();
   ctx.stroke();
   ctx.lineWidth = 1;
+}
+
+// Draw one line at (x, y), shrinking the font until it fits maxWidth.
+// Keeps long stat lines inside their panel for every class and level.
+function fitLine(ctx, text, x, y, maxWidth, size, weight = '') {
+  let s = size;
+  ctx.font = `${weight}${s}px sans-serif`;
+  while (s > 11 && ctx.measureText(text).width > maxWidth) {
+    s -= 0.5;
+    ctx.font = `${weight}${s}px sans-serif`;
+  }
+  ctx.fillText(text, x, y);
 }
 
 export function drawHud(ctx, state, view) {
@@ -65,13 +79,16 @@ export function drawHud(ctx, state, view) {
   ctx.textAlign = 'left';
   if (sel) {
     const c = classById(sel.classId);
+    // Text column runs from rx+96 to the panel edge; leave a 16px margin.
+    const textW = rw - 96 - 16;
     drawSprite(ctx, sel, rx + 46, 92 + 128, 1.9);
     ctx.fillStyle = PAPER;
     ctx.font = 'bold 25px Georgia, serif';
     ctx.fillText(sel.name, rx + 96, 120);
-    ctx.font = '16px sans-serif';
     ctx.fillStyle = '#d8c9a3';
-    ctx.fillText(`${c.name} · Lv ${sel.level} · ${sel.side === 'player' ? 'Your banner' : 'Enemy'}`, rx + 96, 146);
+    fitLine(ctx,
+      `${c.name} · Lv ${sel.level} · ${sel.side === 'player' ? 'Your banner' : 'Enemy'}`,
+      rx + 96, 146, textW, 16);
     // HP bar with numbers.
     const bw = 210;
     ctx.fillStyle = 'rgba(0,0,0,0.7)';
@@ -82,16 +99,17 @@ export function drawHud(ctx, state, view) {
     ctx.font = 'bold 13px sans-serif';
     ctx.fillText(`HP ${sel.hp} / ${sel.maxHp}`, rx + 104, 169);
     ctx.fillStyle = PAPER;
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`ATK ${sel.atk}  DEF ${sel.def}  MOVE ${sel.move}  RNG ${sel.range[0]}–${sel.range[1]}`, rx + 96, 198);
-    ctx.font = '15px sans-serif';
+    fitLine(ctx,
+      `ATK ${sel.atk}  DEF ${sel.def}  MOVE ${sel.move}  RNG ${sel.range[0]}–${sel.range[1]}`,
+      rx + 96, 198, textW, 16, 'bold ');
     ctx.fillStyle = '#cdbcf5';
-    ctx.fillText(
+    fitLine(ctx,
       sel.lastAttack
         ? `Ghost repeats strike at (${sel.lastAttack.x + 1},${sel.lastAttack.y + 1})`
         : `Echo ×${c.echo} — attack to leave a ghost`,
-      rx + 96, 224);
+      rx + 96, 224, textW, 15);
     ctx.fillStyle = '#d8c9a3';
+    ctx.font = '15px sans-serif';
     ctx.fillText(`Terrain: ${terrainAt(state.board, sel.x, sel.y).name}`, rx + 96, 246);
   } else {
     ctx.fillStyle = '#ffe9a8';

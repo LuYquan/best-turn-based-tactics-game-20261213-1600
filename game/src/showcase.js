@@ -20,14 +20,17 @@ export function stageShot(kind, progress) {
   state.round = kind === 'echoes' ? 5 : 3;
 
   // March both armies into contact so ranges overlap in the middle.
+  // v6 composition: the enemy line stands further right (columns 10-11)
+  // so the whole board reads full instead of leaving its right quarter
+  // empty, and no two staged enemies share a tile.
   const players = alive(state, 'player');
   const enemies = alive(state, 'enemy');
   players.forEach((u, i) => { u.x = 4 + (i % 2); u.y = 1 + i; u.hp = Math.max(6, u.maxHp - i * 2); });
-  enemies.forEach((u, i) => { u.x = 8 + (i % 2); u.y = 1 + (i % 8); });
+  enemies.forEach((u, i) => { u.x = 10 + (i % 2); u.y = 1 + (i % 9); });
 
   // Seed pending echoes: ghosts about to repeat on contested tiles.
   players.slice(0, 3).forEach((u, i) => {
-    u.lastAttack = { x: 8, y: 2 + i * 2, power: 7 + i };
+    u.lastAttack = { x: 10, y: 2 + i * 2, power: 7 + i };
   });
   enemies.slice(0, 2).forEach((u, i) => {
     u.lastAttack = { x: 5, y: 3 + i * 3, power: 6 + i };
@@ -49,7 +52,7 @@ export function stageShot(kind, progress) {
       selected, move, attack,
       hover: { x: foe.x, y: foe.y },
       forecast: forecast(state, selected, foe),
-      echoThreats: new Set(['8,2', '8,4', '8,6', '5,3', '5,6']),
+      echoThreats: new Set(['10,2', '10,4', '10,6', '5,3', '5,6']),
     },
   };
 }
