@@ -1,39 +1,38 @@
-// enemy-ai.js — enemy phase brain: advance, pick the weakest reachable target,
-// prefer defensive terrain, and step on Echoes to dispel them when it costs nothing.
-import { manhattan } from './config.js';
-import { movementRange } from './pathfinding.js';
-import { forecastAttack, inWeaponRange } from './combat.js';
-import { terrainAt } from './terrain.js';
-import { classOf } from './unit-classes.js';
-import { echoAt } from './echoes.js';
+// Enemy phase: each foe advances on the nearest player, preferring a
+// killing blow, then best damage, and — crucially — stepping off tiles
+// where a player echo is about to land when it can.
+import { reachableTiles, targetsFrom, dist, key } from './pathfinding.js';
+import { forecast, strike } from './combat.js';
+import { echoThreatTiles } from './echoes.js';
+import { alive } from './state.js';
 
-export function chooseEnemyAction(map, units, echoes, enemy) {
-  const range = movementRange(map, units, enemy);
-  const players = units.filter(u => u.alive && u.team === 'player');
-  if (!players.length) return { dest: { x: enemy.x, y: enemy.y }, target: null };
-  let best = null;
-  for (const node of range.values()) {
-    const terr = terrainAt(map, node.x, node.y);
-    let score = terr.def * 3 + terr.avoid * 0.12 + terr.heal;
-    if (echoAt(echoes, node.x, node.y)) score += 14; // dispelling an Echo is worth a detour
-    let target = null, targetScore = -Infinity;
-    for (const p of players) {
-      if (!inWeaponRange(map, enemy, node.x, node.y, p)) continue;
-      const f = forecastAttack(map, enemy, node.x, node.y, p);
-      let s = f.dmg * (f.hit / 100) * 4 - p.hp * 0.55;
-      if (f.lethal) s += 60;
-      if (classOf(p).healer) s += 10;
-      if (f.counter) s -= f.counter.dmg * 1.2;
-      if (s > targetScore) { targetScore = s; target = p; }
+export function runEnemyPhase(state) {
+  const threatened = echoThreatTiles(state, 'player');
+  for (const enemy of alive(state, 'enemy')) {
+    if (enemy.hp <= 0) continue;
+    const reach = reachableTiles(state, enemy);
+    let best = null;
+    for (const k of reach.keys()) {
+      const [x, y] = k.split(',').map(Number);
+      const targets = targetsFrom(state, enemy, x, y);
+      for (const target of targets) {
+        const ghost = { ...enemy, x, y };
+        const f = forecast(state, ghost, target);
+        let score = f.damage * 10 - f.counter * 4 + (f.kills ? 500 : 0);
+        if (threatened.has(k)) score -= 60;
+        if (!best || score > best.score) best = { x, y, target, score };
+      }
+      if (!targets.length) {
+        const nearest = Math.min(...alive(state, 'player').map((p) => dist(x, y, p.x, p.y)));
+        let score = -nearest * 3;
+        if (threatened.has(k)) score -= 60;
+        if (!best || score > best.score) best = { x, y, target: null, score };
+      }
     }
-    if (target) score += 100 + targetScore;
-    else {
-      const nearest = Math.min(...players.map(p => manhattan(node.x, node.y, p.x, p.y)));
-      score += -nearest * 6 - node.cost * 0.1;
-      // Bosses hold their fort until the player comes close.
-      if (classOf(enemy).boss && nearest > 5) score -= manhattan(node.x, node.y, enemy.x, enemy.y) * 8;
-    }
-    if (!best || score > best.score) best = { dest: { x: node.x, y: node.y }, target, score, range };
+    if (!best) continue;
+    enemy.x = best.x; enemy.y = best.y;
+    if (best.target && best.target.hp > 0) strike(state, enemy, best.target, state.log);
+    enemy.acted = true;
+    if (alive(state, 'player').length === 0) break;
   }
-  return best;
 }

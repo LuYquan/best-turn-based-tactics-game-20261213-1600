@@ -1,33 +1,51 @@
-// terrain.js — the nine terrain types and their real tactical effects.
-// moveCost: cost to enter (99 = impassable on foot). avoid: hit% penalty for attackers.
-// def: flat damage reduction. heal: HP restored at phase start. rangeBonus: +attack range.
-export const TERRAIN = {
-  plain:    { name: 'Plain',    moveCost: 1,  avoid: 0,  def: 0, heal: 0, rangeBonus: 0, accBonus: 0,
-              blurb: 'Open ground. No bonus.' },
-  forest:   { name: 'Forest',   moveCost: 2,  avoid: 20, def: 1, heal: 0, rangeBonus: 0, accBonus: 0,
-              blurb: '+20 avoid, +1 DEF. Costs 2 move.' },
-  hill:     { name: 'Hill',     moveCost: 2,  avoid: 10, def: 1, heal: 0, rangeBonus: 1, accBonus: 10,
-              blurb: '+1 range, +10 hit, +10 avoid, +1 DEF.' },
-  mountain: { name: 'Mountain', moveCost: 3,  avoid: 25, def: 2, heal: 0, rangeBonus: 1, accBonus: 10,
-              blurb: '+25 avoid, +2 DEF, +1 range. Costs 3.' },
-  water:    { name: 'River',    moveCost: 99, avoid: 0,  def: 0, heal: 0, rangeBonus: 0, accBonus: 0,
-              blurb: 'Impassable except for flyers.' },
-  bridge:   { name: 'Bridge',   moveCost: 1,  avoid: -10, def: 0, heal: 0, rangeBonus: 0, accBonus: 0,
-              blurb: 'Crosses water. Exposed: -10 avoid.' },
-  fort:     { name: 'Fort',     moveCost: 1,  avoid: 15, def: 2, heal: 4, rangeBonus: 0, accBonus: 0,
-              blurb: '+15 avoid, +2 DEF, heals 4 HP/round.' },
-  village:  { name: 'Village',  moveCost: 1,  avoid: 10, def: 1, heal: 3, rangeBonus: 0, accBonus: 0,
-              blurb: '+10 avoid, +1 DEF, heals 3 HP/round.' },
-  marsh:    { name: 'Marsh',    moveCost: 3,  avoid: 5,  def: 0, heal: 0, rangeBonus: 0, accBonus: -10,
-              blurb: 'Costs 3 move, -10 hit from here.' },
+// Nine terrains. Cost slows movement, cover blunts incoming damage,
+// height adds accuracy, water and walls block some classes entirely.
+export const TERRAINS = {
+  plain:  { name: 'Plain',  cost: 1, cover: 0, glyph: '',  tone: 0 },
+  road:   { name: 'Road',   cost: 1, cover: 0, glyph: '=', tone: 1 },
+  forest: { name: 'Forest', cost: 2, cover: 2, glyph: '♣', tone: -1 },
+  hill:   { name: 'Hill',   cost: 2, cover: 1, glyph: '▲', tone: 1, height: 1 },
+  fort:   { name: 'Fort',   cost: 1, cover: 3, glyph: '♜', tone: 0, heals: 2 },
+  water:  { name: 'Water',  cost: 3, cover: 0, glyph: '≈', tone: -2, wet: true },
+  marsh:  { name: 'Marsh',  cost: 3, cover: 1, glyph: '≋', tone: -1 },
+  ruin:   { name: 'Ruin',   cost: 2, cover: 2, glyph: '⌂', tone: 0 },
+  wall:   { name: 'Wall',   cost: 99, cover: 0, glyph: '█', tone: -2, blocked: true },
 };
-export const TERRAIN_KEYS = Object.keys(TERRAIN);
+export const TERRAIN_KEYS = Object.keys(TERRAINS);
 
-export function terrainAt(map, x, y) { return TERRAIN[map[y][x]]; }
-export function moveCostFor(map, x, y, unitClass) {
-  const key = map[y][x];
-  if (unitClass.flyer) return 1;
-  if (unitClass.mounted && (key === 'forest' || key === 'mountain')) return TERRAIN[key].moveCost + 1;
-  return TERRAIN[key].moveCost;
+export function terrainAt(board, x, y) {
+  return TERRAINS[board[y][x]] || TERRAINS.plain;
 }
-export function isPassable(map, x, y, unitClass) { return moveCostFor(map, x, y, unitClass) < 99; }
+
+// Scatter terrain with a biome flavour: each chapter leans on two types.
+const FLAVOUR = [
+  ['forest', 'ruin'], ['water', 'marsh'], ['hill', 'plain'], ['forest', 'marsh'],
+  ['wall', 'ruin'], ['hill', 'road'], ['water', 'hill'], ['ruin', 'wall'],
+  ['forest', 'fort'], ['marsh', 'water'], ['road', 'hill'], ['fort', 'ruin'],
+];
+
+export function generateBoard(rng, chapter, cols, rows) {
+  const [a, b] = FLAVOUR[chapter % FLAVOUR.length];
+  const board = [];
+  for (let y = 0; y < rows; y++) {
+    const row = [];
+    for (let x = 0; x < cols; x++) {
+      const r = rng.next();
+      if (r < 0.52) row.push('plain');
+      else if (r < 0.66) row.push(a);
+      else if (r < 0.78) row.push(b);
+      else if (r < 0.86) row.push('road');
+      else if (r < 0.93) row.push('forest');
+      else row.push('hill');
+    }
+    board.push(row);
+  }
+  // Deployment lanes stay walkable so both armies can always form up.
+  for (let y = 0; y < rows; y++) {
+    board[y][0] = 'plain'; board[y][1] = 'plain';
+    board[y][cols - 1] = 'plain'; board[y][cols - 2] = 'plain';
+  }
+  // One fort near the middle: a prize worth marching for.
+  board[Math.floor(rows / 2)][Math.floor(cols / 2)] = 'fort';
+  return board;
+}

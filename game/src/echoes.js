@@ -1,43 +1,39 @@
-// echoes.js — the core mechanic: every soldier fights twice.
-// Acting leaves an Echo ghost on the tile the unit acted from. At the start of the next
-// player phase each Echo repeats that unit's attack at half damage, then fades.
-// An enemy that ends its move on an Echo's tile dispels it.
-import { manhattan } from './config.js';
-import { classOf } from './unit-classes.js';
-import { terrainAt } from './terrain.js';
+// Echo resolution: at the start of a side's round, each living soldier's
+// ghost repeats last round's attack on the same tile. Whoever stands there
+// now takes it — friend or foe. Then the memory clears.
+import { classById } from './unit-classes.js';
 
-export function leaveEcho(echoes, unit, originX, originY) {
-  const cls = classOf(unit);
-  const existing = echoes.findIndex(e => e.unitId === unit.id);
-  if (existing >= 0) echoes.splice(existing, 1);
-  echoes.push({
-    unitId: unit.id, classKey: unit.classKey, name: unit.name,
-    x: originX, y: originY, atk: unit.atk, skl: unit.skl, spd: unit.spd,
-    rangeMin: cls.rangeMin, rangeMax: cls.rangeMax, healer: !!cls.healer,
-    healPower: cls.healPower || 0, bornRound: 0, pulse: 0,
-  });
+export function pendingEchoes(state, side) {
+  return state.units
+    .filter((u) => u.hp > 0 && u.side === side && u.lastAttack)
+    .map((u) => ({
+      unit: u,
+      x: u.lastAttack.x,
+      y: u.lastAttack.y,
+      power: Math.max(1, Math.round(u.lastAttack.power * classById(u.classId).echo)),
+    }));
 }
 
-export function echoAt(echoes, x, y) {
-  return echoes.find(e => e.x === x && e.y === y) || null;
+export function resolveEchoes(state, side, log) {
+  const events = [];
+  for (const echo of pendingEchoes(state, side)) {
+    const victim = state.units.find(
+      (u) => u.hp > 0 && u.x === echo.x && u.y === echo.y && u !== echo.unit);
+    if (victim) {
+      victim.hp = Math.max(0, victim.hp - echo.power);
+      log.push(`Echo of ${echo.unit.name} strikes ${victim.name} for ${echo.power}`);
+      if (victim.hp === 0) log.push(`${victim.name} falls to an echo`);
+      events.push({ ...echo, victim, hit: true });
+    } else {
+      events.push({ ...echo, victim: null, hit: false });
+    }
+    echo.unit.lastAttack = null;
+  }
+  return events;
 }
 
-// Enemies an Echo could strike from its tile (nearest first); healers mend allies instead.
-export function echoTargets(map, echo, units) {
-  const bonus = terrainAt(map, echo.x, echo.y).rangeBonus;
-  const wantTeam = echo.healer ? 'player' : 'enemy';
-  return units
-    .filter(u => u.alive && u.team === wantTeam)
-    .filter(u => {
-      const d = manhattan(echo.x, echo.y, u.x, u.y);
-      return d >= echo.rangeMin && d <= echo.rangeMax + bonus;
-    })
-    .filter(u => !echo.healer || u.hp < u.maxHp)
-    .sort((a, b) => (echo.healer ? a.hp - b.hp : manhattan(echo.x, echo.y, a.x, a.y) - manhattan(echo.x, echo.y, b.x, b.y)));
-}
-
-export function dispelEchoAt(echoes, x, y) {
-  const i = echoes.findIndex(e => e.x === x && e.y === y);
-  if (i < 0) return null;
-  return echoes.splice(i, 1)[0];
+// Tiles threatened by the enemy's echoes next round — shown to the player
+// so the promise can be read and dodged.
+export function echoThreatTiles(state, side) {
+  return new Set(pendingEchoes(state, side).map((e) => `${e.x},${e.y}`));
 }

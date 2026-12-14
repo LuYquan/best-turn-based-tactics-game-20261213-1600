@@ -1,45 +1,44 @@
-// config.js — canvas geometry, palette and shared constants for Echoes of the Fallen March.
+// Shared constants: board geometry, palette anchors and campaign shape.
+export const COLS = 14;
+export const ROWS = 10;
+export const TILE = 56;
+export const BOARD_X = 36;
+export const BOARD_Y = 92;
 export const VIEW_W = 1280;
-export const VIEW_H = 720;
-export const COLS = 16;
-export const ROWS = 11;
-export const TILE = 50;
-export const BOARD_X = 16;
-export const BOARD_Y = 78;
-export const PANEL_X = 832;
-export const PANEL_W = 432;
-export const FONT = 'Verdana, Geneva, sans-serif';
-export const SERIF = 'Georgia, "Times New Roman", serif';
+export const VIEW_H = 800;
 
-export const UI = {
-  ink: '#f3ead2', dim: '#b9b29a', faint: '#8a856f',
-  panel: 'rgba(24,27,44,0.94)', panelEdge: '#4a4f73',
-  gold: '#e8c15a', cyan: '#7fe7ff', red: '#ff6b5e', green: '#8fe388',
-  blue: '#5ea8ff', dark: '#14172a',
-};
+export const CHAPTERS = 12;
+export const MISSIONS_PER_CHAPTER = 8;
+export const TOTAL_MISSIONS = CHAPTERS * MISSIONS_PER_CHAPTER; // 96
+export const DIFFICULTIES = [
+  { id: 'story', name: 'Story', enemyBonus: -2, enemyCount: -1, seedSalt: 11 },
+  { id: 'march', name: 'March', enemyBonus: 0, enemyCount: 0, seedSalt: 101 },
+  { id: 'echo', name: 'Echo', enemyBonus: 3, enemyCount: 2, seedSalt: 1009 },
+];
+export const TOTAL_VARIANTS = TOTAL_MISSIONS * DIFFICULTIES.length; // 288
 
-export const TEAM_COLORS = {
-  player: { main: '#3f7fd6', dark: '#274f8f', trim: '#bcd9ff' },
-  enemy: { main: '#c94a3d', dark: '#7e2a22', trim: '#ffc4b8' },
-};
+export const OBJECTIVES = ['Rout', 'Seize', 'Survive', 'Escort'];
 
-// One biome palette per chapter: ground tints shift while terrain icons stay readable.
+// Twelve biomes, one per chapter, each with its own light.
 export const BIOMES = [
-  { name: 'Verdant Marches', plain: '#7da95c', plainAlt: '#74a055', forest: '#4d7a3e', water: '#3f7fae', sky: '#1b2a3a' },
-  { name: 'Sunscorch Flats', plain: '#c9a45e', plainAlt: '#bf9a55', forest: '#8a7a3a', water: '#4a9a9e', sky: '#33241a' },
-  { name: 'Frostbound Vale', plain: '#aebfd0', plainAlt: '#a2b3c6', forest: '#4d6b74', water: '#5a8fc0', sky: '#1a2438' },
-  { name: 'Ember Highlands', plain: '#8a6a52', plainAlt: '#7f614a', forest: '#5d4a34', water: '#b05a2e', sky: '#2e1a16' },
-  { name: 'Drowned Fen', plain: '#5f7a5a', plainAlt: '#567050', forest: '#37503c', water: '#2e6b6b', sky: '#14261f' },
-  { name: 'The Hollow Crown', plain: '#6a6480', plainAlt: '#605a76', forest: '#403c56', water: '#4a4a8a', sky: '#181428' },
-  { name: 'Saltwind Coast', plain: '#d8c690', plainAlt: '#cdb87f', forest: '#6a9a6a', water: '#2e8fb8', sky: '#16324a' },
-  { name: 'Crimson Steppe', plain: '#c98a5e', plainAlt: '#bd7f54', forest: '#7a5a3a', water: '#4a9a9e', sky: '#3a1e16' },
-  { name: 'Mistwood Deep', plain: '#6fae7a', plainAlt: '#64a26e', forest: '#2e6b46', water: '#3a7a9e', sky: '#122a24' },
-  { name: 'Obsidian Wastes', plain: '#7a7086', plainAlt: '#6e647c', forest: '#463e56', water: '#8a3a5e', sky: '#1c1426' },
-  { name: 'Gilded Savannah', plain: '#e0bc6a', plainAlt: '#d4ae5c', forest: '#8a9a4a', water: '#3a9ab8', sky: '#332a14' },
-  { name: 'Echoheart Sanctum', plain: '#8a7ab8', plainAlt: '#7d6dae', forest: '#4a3a7a', water: '#2eb8d8', sky: '#141030' },
+  { name: 'Ashen Fields', sky: '#2b2620', ground: '#6b5d4f', alt: '#776652', accent: '#d8b36a' },
+  { name: 'Saltwind Coast', sky: '#17384a', ground: '#c9b98a', alt: '#b7a678', accent: '#7fd4c1' },
+  { name: 'Crimson Steppe', sky: '#3d1d1d', ground: '#8a5a44', alt: '#7c4f3c', accent: '#e07856' },
+  { name: 'Mistwood Deep', sky: '#16281f', ground: '#3f5c46', alt: '#36503d', accent: '#a8d8a8' },
+  { name: 'Obsidian Waste', sky: '#191921', ground: '#44434e', alt: '#3a3944', accent: '#b49ae0' },
+  { name: 'Gilded Prairie', sky: '#4a3a14', ground: '#c8a24e', alt: '#b8933f', accent: '#ffe9a8' },
+  { name: 'Frozen March', sky: '#22384a', ground: '#aebfd0', alt: '#9db0c2', accent: '#dff2ff' },
+  { name: 'Ember Hollow', sky: '#33150e', ground: '#6e4034', alt: '#5f362c', accent: '#ff9a5c' },
+  { name: 'Verdant Ruins', sky: '#1d3320', ground: '#5d7a4a', alt: '#516b40', accent: '#d6e8a0' },
+  { name: 'Dusk Fen', sky: '#2a2438', ground: '#4e5a52', alt: '#434f47', accent: '#9ad8c8' },
+  { name: 'Sunspire Flats', sky: '#54401c', ground: '#d9b96a', alt: '#c8a856', accent: '#fff3c4' },
+  { name: 'Echo Sanctum', sky: '#1c1c34', ground: '#565a7a', alt: '#4a4e6a', accent: '#a8c8ff' },
 ];
 
-export function tileCenterX(col) { return BOARD_X + col * TILE + TILE / 2; }
-export function tileCenterY(row) { return BOARD_Y + row * TILE + TILE / 2; }
-export function manhattan(ax, ay, bx, by) { return Math.abs(ax - bx) + Math.abs(ay - by); }
-export function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+export const INK = '#14100c';
+export const PAPER = '#f4ead2';
+export const PLAYER_BLUE = '#3a7bd5';
+export const ENEMY_RED = '#c9403d';
+export const MOVE_TINT = 'rgba(58,123,213,0.45)';
+export const ATTACK_TINT = 'rgba(220,60,50,0.45)';
+export const ECHO_TINT = 'rgba(168,200,255,0.55)';

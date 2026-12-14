@@ -1,49 +1,46 @@
-// combat.js — damage forecast, hit/crit resolution and counterattacks.
-import { clamp, manhattan } from './config.js';
+// Combat maths and the echo rule, the heart of the game:
+// every soldier fights twice. The attack you make this round is repeated
+// by your ghost at the start of the next round, on the same tile, at echo
+// strength. Positioning is therefore a promise you make to next round.
+import { classById } from './unit-classes.js';
 import { terrainAt } from './terrain.js';
-import { classOf } from './unit-classes.js';
 
-export function effectiveRangeMax(map, unit, x, y) {
-  return classOf(unit).rangeMax + terrainAt(map, x, y).rangeBonus;
-}
-export function inWeaponRange(map, attacker, ax, ay, target) {
-  const cls = classOf(attacker);
-  const d = manhattan(ax, ay, target.x, target.y);
-  return d >= cls.rangeMin && d <= effectiveRangeMax(map, attacker, ax, ay);
+export function forecast(state, attacker, defender) {
+  const cover = terrainAt(state.board, defender.x, defender.y).cover;
+  const height = (terrainAt(state.board, attacker.x, attacker.y).height || 0) -
+                 (terrainAt(state.board, defender.x, defender.y).height || 0);
+  const damage = Math.max(1, attacker.atk + height - defender.def - cover);
+  const counter = defender.hp > damage && canCounter(attacker, defender)
+    ? Math.max(1, defender.atk - attacker.def -
+        terrainAt(state.board, attacker.x, attacker.y).cover)
+    : 0;
+  return { damage, counter, kills: damage >= defender.hp };
 }
 
-// The numbers the damage-preview panel shows before the player commits.
-export function forecastAttack(map, attacker, ax, ay, defender) {
-  const aCls = classOf(attacker), dCls = classOf(defender);
-  const aTerr = terrainAt(map, ax, ay), dTerr = terrainAt(map, defender.x, defender.y);
-  let dmg = attacker.atk + 3 - (aCls.magic ? Math.floor(defender.def / 2) : defender.def) - dTerr.def;
-  if (aCls.glyph === 'spear' && dCls.mounted) dmg += 4;
-  if (aCls.glyph === 'bow' && dCls.flyer) dmg += 5;
-  dmg = Math.max(1, dmg);
-  const hit = clamp(aCls.acc + attacker.skl * 2 + aTerr.accBonus - defender.spd * 2 - dTerr.avoid, 5, 100);
-  const crit = clamp(aCls.crit + Math.floor(attacker.skl / 2) - Math.floor(defender.spd / 2), 0, 60);
-  const canCounter = inWeaponRange(map, defender, defender.x, defender.y, { x: ax, y: ay });
-  let counter = null;
-  if (canCounter) {
-    const cTerr = aTerr;
-    let cdmg = defender.atk + 3 - (dCls.magic ? Math.floor(attacker.def / 2) : attacker.def) - cTerr.def;
-    cdmg = Math.max(1, cdmg);
-    const chit = clamp(dCls.acc + defender.skl * 2 + dTerr.accBonus - attacker.spd * 2 - cTerr.avoid, 5, 100);
-    counter = { dmg: cdmg, hit: chit };
+function canCounter(attacker, defender) {
+  const d = Math.abs(attacker.x - defender.x) + Math.abs(attacker.y - defender.y);
+  return d >= defender.range[0] && d <= defender.range[1];
+}
+
+// Resolve one attack. Records lastAttack so the echo can repeat it.
+export function strike(state, attacker, defender, log) {
+  const f = forecast(state, attacker, defender);
+  defender.hp = Math.max(0, defender.hp - f.damage);
+  attacker.lastAttack = { x: defender.x, y: defender.y, power: f.damage };
+  log.push(`${attacker.name} hits ${defender.name} for ${f.damage}`);
+  if (defender.hp === 0) log.push(`${defender.name} falls`);
+  else if (f.counter > 0) {
+    attacker.hp = Math.max(0, attacker.hp - f.counter);
+    log.push(`${defender.name} counters for ${f.counter}`);
+    if (attacker.hp === 0) log.push(`${attacker.name} falls`);
   }
-  const doubles = attacker.spd >= defender.spd + 4;
-  return { dmg, hit, crit, counter, doubles, lethal: dmg * (doubles ? 2 : 1) >= defender.hp };
+  return f;
 }
 
-// Resolves one strike. Returns {hit, crit, dmg} and mutates defender.hp.
-export function resolveStrike(rng, forecast, defender, damageScale) {
-  const scale = damageScale || 1;
-  if (rng.next() * 100 >= forecast.hit) return { hit: false, crit: false, dmg: 0 };
-  const crit = rng.next() * 100 < forecast.crit;
-  let dmg = Math.max(1, Math.round(forecast.dmg * scale));
-  if (crit) dmg *= 2;
-  defender.hp = Math.max(0, defender.hp - dmg);
-  if (defender.hp <= 0) defender.alive = false;
-  defender.flash = 1;
-  return { hit: true, crit, dmg };
+export function healAlly(state, cleric, ally, log) {
+  const amount = classById(cleric.classId).heals || 6;
+  const before = ally.hp;
+  ally.hp = Math.min(ally.maxHp, ally.hp + amount);
+  cleric.lastAttack = null; // mercy leaves no echo
+  log.push(`${cleric.name} mends ${ally.name} +${ally.hp - before}`);
 }

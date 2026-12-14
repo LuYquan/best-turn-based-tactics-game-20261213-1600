@@ -1,40 +1,40 @@
-// unit-classes.js — twelve unit classes, each with its own stats, weapon and silhouette.
-export const CLASSES = {
-  blade:   { name: 'Blade',    weapon: 'Marching Sword', hp: 26, atk: 11, def: 6, spd: 8,  skl: 9,  move: 5, rangeMin: 1, rangeMax: 1, acc: 90, crit: 10, glyph: 'sword' },
-  spear:   { name: 'Spear',    weapon: 'Long Pike',      hp: 28, atk: 10, def: 8, spd: 6,  skl: 8,  move: 5, rangeMin: 1, rangeMax: 1, acc: 88, crit: 5,  glyph: 'spear', guard: true },
-  archer:  { name: 'Archer',   weapon: 'Yew Longbow',    hp: 20, atk: 10, def: 4, spd: 9,  skl: 11, move: 5, rangeMin: 2, rangeMax: 2, acc: 92, crit: 12, glyph: 'bow' },
-  mage:    { name: 'Mage',     weapon: 'Ember Tome',     hp: 19, atk: 13, def: 3, spd: 7,  skl: 10, move: 5, rangeMin: 1, rangeMax: 2, acc: 86, crit: 8,  glyph: 'tome', magic: true },
-  cleric:  { name: 'Cleric',   weapon: 'Dawn Staff',     hp: 21, atk: 7,  def: 4, spd: 8,  skl: 9,  move: 5, rangeMin: 1, rangeMax: 2, acc: 84, crit: 0,  glyph: 'staff', healer: true, healPower: 12 },
-  rider:   { name: 'Rider',    weapon: 'Cavalry Lance',  hp: 27, atk: 11, def: 6, spd: 11, skl: 8,  move: 7, rangeMin: 1, rangeMax: 1, acc: 87, crit: 8,  glyph: 'horse', mounted: true },
-  rogue:   { name: 'Rogue',    weapon: 'Twin Daggers',   hp: 22, atk: 9,  def: 4, spd: 13, skl: 12, move: 6, rangeMin: 1, rangeMax: 1, acc: 94, crit: 25, glyph: 'hood', swift: true },
-  golem:   { name: 'Golem',    weapon: 'Stone Fist',     hp: 38, atk: 13, def: 11, spd: 3, skl: 6,  move: 4, rangeMin: 1, rangeMax: 1, acc: 80, crit: 5,  glyph: 'golem' },
-  brute:   { name: 'Brute',    weapon: 'Crude Axe',      hp: 30, atk: 12, def: 5, spd: 5,  skl: 6,  move: 5, rangeMin: 1, rangeMax: 1, acc: 82, crit: 8,  glyph: 'axe' },
-  hexer:   { name: 'Hexer',    weapon: 'Grave Hex',      hp: 20, atk: 12, def: 3, spd: 7,  skl: 9,  move: 5, rangeMin: 1, rangeMax: 2, acc: 85, crit: 10, glyph: 'hex', magic: true },
-  wraith:  { name: 'Wraith',   weapon: 'Soul Chill',     hp: 21, atk: 11, def: 4, spd: 10, skl: 10, move: 6, rangeMin: 1, rangeMax: 2, acc: 88, crit: 15, glyph: 'wraith', flyer: true, magic: true },
-  warlord: { name: 'Warlord',  weapon: 'Crownbreaker',   hp: 42, atk: 15, def: 9, spd: 8,  skl: 11, move: 5, rangeMin: 1, rangeMax: 1, acc: 90, crit: 15, glyph: 'crown', boss: true },
-};
-export const CLASS_KEYS = Object.keys(CLASSES);
+// Twelve classes. Range is [min, max] in tiles; every class leaves an
+// echo, but echo strength varies — that is the game's one big idea.
+export const CLASSES = [
+  { id: 'blade',   name: 'Blade',   hp: 24, atk: 9,  def: 4, move: 5, range: [1, 1], glyph: '⚔', echo: 1.0 },
+  { id: 'lance',   name: 'Lance',   hp: 26, atk: 10, def: 5, move: 6, range: [1, 1], glyph: '♞', echo: 0.9 },
+  { id: 'archer',  name: 'Archer',  hp: 18, atk: 8,  def: 2, move: 5, range: [2, 3], glyph: '➶', echo: 1.1 },
+  { id: 'mage',    name: 'Mage',    hp: 16, atk: 12, def: 1, move: 4, range: [1, 2], glyph: '✦', echo: 1.2 },
+  { id: 'cleric',  name: 'Cleric',  hp: 19, atk: 5,  def: 3, move: 5, range: [1, 2], glyph: '✚', echo: 0.7, heals: 8 },
+  { id: 'shield',  name: 'Shield',  hp: 34, atk: 6,  def: 8, move: 4, range: [1, 1], glyph: '⛨', echo: 0.8 },
+  { id: 'rogue',   name: 'Rogue',   hp: 20, atk: 11, def: 2, move: 7, range: [1, 1], glyph: '🗡', echo: 1.15 },
+  { id: 'rider',   name: 'Rider',   hp: 25, atk: 9,  def: 4, move: 8, range: [1, 1], glyph: '🐎', echo: 0.95 },
+  { id: 'spear',   name: 'Spear',   hp: 23, atk: 8,  def: 5, move: 5, range: [1, 2], glyph: '†', echo: 1.0 },
+  { id: 'bard',    name: 'Bard',    hp: 18, atk: 6,  def: 2, move: 6, range: [1, 2], glyph: '♪', echo: 0.85, inspires: true },
+  { id: 'warden',  name: 'Warden',  hp: 28, atk: 7,  def: 6, move: 4, range: [1, 1], glyph: '♟', echo: 0.9 },
+  { id: 'oracle',  name: 'Oracle',  hp: 17, atk: 10, def: 2, move: 5, range: [2, 3], glyph: '◉', echo: 1.3 },
+];
+export const classById = (id) => CLASSES.find((c) => c.id === id) || CLASSES[0];
 
-export const PLAYER_NAMES = {
-  blade: 'Ser Brann', spear: 'Mira Pike', archer: 'Tova Reed', mage: 'Ilya Ember',
-  cleric: 'Sister Wren', rider: 'Cass Vale', rogue: 'Pip Shadow', golem: 'Old Granite',
-};
-export const ENEMY_NAMES = ['Ash Raider', 'Fen Marauder', 'Grave Sworn', 'Thorn Cultist', 'Dusk Reaver', 'Iron Jackal'];
+const GIVEN = ['Aldric', 'Bryn', 'Cato', 'Dessa', 'Emric', 'Fenna', 'Garrick', 'Hilde',
+  'Ivo', 'Junia', 'Kaspar', 'Liora', 'Marek', 'Nessa', 'Orin', 'Petra',
+  'Quill', 'Rhea', 'Soren', 'Tamsin', 'Ulric', 'Vera', 'Wystan', 'Yara'];
 
-let nextUnitId = 1;
-export function makeUnit(classKey, team, x, y, level, nameOverride) {
-  const c = CLASSES[classKey];
-  const lv = level || 1;
-  const maxHp = c.hp + (lv - 1) * 2;
+export function makeUnit(rng, side, classId, x, y, level) {
+  const c = classById(classId);
+  const growth = Math.max(0, level - 1);
   return {
-    id: nextUnitId++, classKey, team, x, y, level: lv,
-    name: nameOverride || (team === 'player' ? PLAYER_NAMES[classKey] : c.name),
-    hp: maxHp, maxHp,
-    atk: c.atk + Math.floor((lv - 1) * 0.8),
-    def: c.def + Math.floor((lv - 1) * 0.5),
-    spd: c.spd, skl: c.skl,
-    acted: false, moved: false, alive: true,
-    flash: 0, shakeX: 0, drawX: x, drawY: y,
+    id: `${side}-${x}-${y}-${rng.int(1000, 9999)}`,
+    side, classId, x, y,
+    name: side === 'player' ? rng.pick(GIVEN) : `${c.name} ${rng.int(2, 99)}`,
+    maxHp: c.hp + growth * 2,
+    hp: c.hp + growth * 2,
+    atk: c.atk + Math.floor(growth * 0.8),
+    def: c.def + Math.floor(growth * 0.5),
+    move: c.move,
+    range: c.range,
+    level,
+    acted: false,
+    lastAttack: null, // {x, y, power} — what the echo will repeat
   };
 }
-export function classOf(unit) { return CLASSES[unit.classKey]; }
