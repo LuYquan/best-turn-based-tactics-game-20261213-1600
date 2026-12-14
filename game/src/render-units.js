@@ -197,7 +197,7 @@ export function drawEchoGhost(ctx, echo, time) {
   glow.addColorStop(0, 'rgba(127,231,255,0.4)'); glow.addColorStop(1, 'rgba(127,231,255,0)');
   ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill();
   drawUnitFigure(ctx, echo.classKey, 'player', cx, cy, { ghost: true });
-  ctx.fillStyle = '#bff2ff'; ctx.font = 'bold 12px Verdana, sans-serif';
+  ctx.fillStyle = '#bff2ff'; ctx.font = 'bold 15px Verdana, sans-serif';
   ctx.textAlign = 'center';
   ctx.strokeStyle = 'rgba(8,30,50,0.9)'; ctx.lineWidth = 3;
   ctx.strokeText('ECHO', cx, cy - 30); ctx.fillText('ECHO', cx, cy - 30);

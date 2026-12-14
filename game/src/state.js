@@ -27,7 +27,8 @@ export function saveProgress(G) {
 }
 
 export function startMission(G, index) {
-  const built = buildMission(index);
+  const difficulty = Math.min(2, Math.max(0, Number(localStorage.getItem('echoes-difficulty') ?? 1) || 0));
+  const built = buildMission(index, difficulty);
   G.currentMission = index;
   G.battle = {
     meta: built.meta, map: built.map, units: built.units, banner: built.banner,

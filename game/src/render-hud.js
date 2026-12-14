@@ -169,5 +169,5 @@ export function drawBottomBar(ctx, G) {
   ctx.fillStyle = UI.dim; ctx.font = '14px ' + FONT;
   ctx.fillText('Mouse: click unit → blue tile → red enemy.   Keys: Arrows/WASD cursor · Enter confirm · Esc cancel/undo · Tab next unit · E end turn · H help · M mute', 16, 686);
   ctx.fillStyle = UI.faint;
-  ctx.fillText('96 missions · 12 chapters · 12 classes · 9 terrains', 16, 708);
+  ctx.fillText('96 missions x 3 difficulties = 288 variants · 12 chapters · 12 classes · 9 terrains', 16, 708);
 }

@@ -139,7 +139,7 @@ export function drawBoard(ctx, G) {
           const tx = node.x + dx, ty = node.y + dy, key = tx + ',' + ty;
           if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS || seen.has(key) || b.moveRange.has(key)) continue;
           seen.add(key);
-          ctx.fillStyle = 'rgba(255,70,50,0.28)';
+          ctx.fillStyle = 'rgba(255,70,50,0.45)';
           ctx.fillRect(BOARD_X + tx * TILE + 1, BOARD_Y + ty * TILE + 1, TILE - 2, TILE - 2);
         }
       }

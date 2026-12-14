@@ -34,7 +34,7 @@ export function drawTitleScreen(ctx, G) {
   centerText(ctx, 'ECHOES OF THE', VIEW_W / 2, 118, 34, UI.dim, true, true);
   centerText(ctx, 'FALLEN MARCH', VIEW_W / 2, 182, 84, UI.gold, true, true);
   centerText(ctx, 'Every soldier fights twice. Their ghost repeats last round\u2019s attack.', VIEW_W / 2, 244, 21, UI.cyan, true);
-  centerText(ctx, 'A turn-based tactics campaign: 96 missions · 12 chapters · 12 unit classes · 9 terrain types · 4 objective types', VIEW_W / 2, 282, 16, UI.dim);
+  centerText(ctx, 'A turn-based tactics campaign: 96 missions x 3 difficulties (288 variants) · 12 chapters · 12 unit classes · 9 terrain types · 4 objective types', VIEW_W / 2, 282, 16, UI.dim);
   // hero line-up: player classes facing their echoes
   const heroes = ['blade', 'archer', 'mage', 'rider', 'cleric', 'rogue', 'spear', 'golem'];
   heroes.forEach((cls, i) => {

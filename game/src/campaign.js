@@ -139,9 +139,12 @@ const ROSTER_BY_CHAPTER = [
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
 ];
 
-export function buildMission(index) {
+export const DIFFICULTIES = ['Story', 'March', 'Echoheart']; // 96 missions x 3 = 288 real variants
+export function buildMission(index, difficulty = 1) {
   const meta = missionMeta(index);
-  const rng = makeRng(seedFromString('echoes-mission-' + index));
+  meta.difficulty = DIFFICULTIES[difficulty] || 'March';
+  meta.enemyCount += difficulty; meta.level += difficulty * 2;
+  const rng = makeRng(seedFromString('echoes-mission-' + index + '-d' + difficulty));
   const map = generateMap(rng, meta.chapter);
   const units = [];
   const roster = ROSTER_BY_CHAPTER[meta.chapter];

@@ -51,6 +51,7 @@ function handleKey(key) {
   const k = key.toLowerCase();
   if (k === 'h') { G.help = !G.help; return; }
   if (k === 'm') { toggleMute(); return; }
+  if (['1','2','3'].includes(k)) { localStorage.setItem('echoes-difficulty', String(Number(k) - 1)); return; } // difficulty for next mission
   if (G.help) { if (key === 'Escape' || key === 'Enter') G.help = false; return; }
   if (G.screen === 'title') {
     if (key === 'Enter' || key === ' ') G.screen = 'campaign';
@@ -64,7 +65,7 @@ function handleKey(key) {
   if (G.screen !== 'battle' || !G.battle) return;
   const b = G.battle;
   if (b.result) {
-    if (key === 'Enter') handleButton(b.result.won && b.meta.index < 47 ? 'next-mission' : 'retry');
+    if (key === 'Enter') handleButton(b.result.won && b.meta.index < 95 ? 'next-mission' : 'retry');
     if (key === 'Escape') G.screen = 'campaign';
     return;
   }
