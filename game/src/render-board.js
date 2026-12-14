@@ -123,7 +123,7 @@ export function drawBoard(ctx, G) {
   // movement range (blue) — translucent so terrain stays readable
   if ((b.mode === 'move' || b.mode === 'preview') && b.moveRange) {
     for (const node of b.moveRange.values()) {
-      ctx.fillStyle = 'rgba(70,150,255,0.42)';
+      ctx.fillStyle = 'rgba(60,140,255,0.55)';
       ctx.fillRect(BOARD_X + node.x * TILE + 1, BOARD_Y + node.y * TILE + 1, TILE - 2, TILE - 2);
       ctx.strokeStyle = 'rgba(160,210,255,0.8)'; ctx.lineWidth = 1.5;
       ctx.strokeRect(BOARD_X + node.x * TILE + 1.5, BOARD_Y + node.y * TILE + 1.5, TILE - 3, TILE - 3);
@@ -139,7 +139,7 @@ export function drawBoard(ctx, G) {
           const tx = node.x + dx, ty = node.y + dy, key = tx + ',' + ty;
           if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS || seen.has(key) || b.moveRange.has(key)) continue;
           seen.add(key);
-          ctx.fillStyle = 'rgba(255,80,60,0.16)';
+          ctx.fillStyle = 'rgba(255,70,50,0.28)';
           ctx.fillRect(BOARD_X + tx * TILE + 1, BOARD_Y + ty * TILE + 1, TILE - 2, TILE - 2);
         }
       }

@@ -34,7 +34,7 @@ export function drawTitleScreen(ctx, G) {
   centerText(ctx, 'ECHOES OF THE', VIEW_W / 2, 118, 34, UI.dim, true, true);
   centerText(ctx, 'FALLEN MARCH', VIEW_W / 2, 182, 84, UI.gold, true, true);
   centerText(ctx, 'Every soldier fights twice. Their ghost repeats last round\u2019s attack.', VIEW_W / 2, 244, 21, UI.cyan, true);
-  centerText(ctx, 'A turn-based tactics campaign: 48 missions · 6 chapters · 12 unit classes · 9 terrain types · 4 objective types', VIEW_W / 2, 282, 16, UI.dim);
+  centerText(ctx, 'A turn-based tactics campaign: 96 missions · 12 chapters · 12 unit classes · 9 terrain types · 4 objective types', VIEW_W / 2, 282, 16, UI.dim);
   // hero line-up: player classes facing their echoes
   const heroes = ['blade', 'archer', 'mage', 'rider', 'cleric', 'rogue', 'spear', 'golem'];
   heroes.forEach((cls, i) => {
@@ -48,7 +48,7 @@ export function drawTitleScreen(ctx, G) {
   });
   centerText(ctx, 'the translucent ghosts are Echoes — position them where next round\u2019s strike will hurt most', VIEW_W / 2, 492, 15, UI.faint);
   const clearedCount = G.cleared.filter(Boolean).length;
-  drawButton(ctx, G, 'to-campaign', VIEW_W / 2 - 170, 528, 340, 56, clearedCount ? 'CONTINUE CAMPAIGN  (' + clearedCount + '/48)' : 'BEGIN THE MARCH', true);
+  drawButton(ctx, G, 'to-campaign', VIEW_W / 2 - 170, 528, 340, 56, clearedCount ? 'CONTINUE CAMPAIGN  (' + clearedCount + '/96)' : 'BEGIN THE MARCH', true);
   drawButton(ctx, G, 'help', VIEW_W / 2 - 170, 598, 164, 44, 'How to play', false);
   drawButton(ctx, G, 'quick-battle', VIEW_W / 2 + 6, 598, 164, 44, 'Quick battle', false);
   centerText(ctx, 'Mouse + keyboard · Arrows/WASD · Enter · Esc · Tab · E end turn', VIEW_W / 2, 682, 14, UI.faint);
@@ -56,25 +56,25 @@ export function drawTitleScreen(ctx, G) {
 
 export function unlockedUpTo(G) {
   let n = 0;
-  while (n < 48 && G.cleared[n]) n++;
-  return Math.min(47, n);
+  while (n < 96 && G.cleared[n]) n++;
+  return Math.min(95, n);
 }
 
 export function drawCampaignScreen(ctx, G) {
   drawBackdrop(ctx, G, 0);
   centerText(ctx, 'THE FALLEN MARCH — CAMPAIGN MAP', VIEW_W / 2, 44, 32, UI.gold, true, true);
   const clearedCount = G.cleared.filter(Boolean).length;
-  centerText(ctx, clearedCount + ' of 48 missions cleared · click a glowing mission to march', VIEW_W / 2, 78, 16, UI.dim);
+  centerText(ctx, clearedCount + ' of 96 missions cleared · click a glowing mission to march', VIEW_W / 2, 78, 16, UI.dim);
   const frontier = unlockedUpTo(G);
-  for (let ch = 0; ch < 6; ch++) {
-    const y = 128 + ch * 88;
+  for (let ch = 0; ch < 12; ch++) {
+    const y = 116 + ch * 46;
     const biome = BIOMES[ch];
-    panelBox(ctx, 60, y - 34, VIEW_W - 120, 76);
-    ctx.fillStyle = biome.plain; ctx.fillRect(60, y - 34, 10, 76);
+    panelBox(ctx, 60, y - 21, VIEW_W - 120, 42);
+    ctx.fillStyle = biome.plain; ctx.fillRect(60, y - 21, 10, 42);
     ctx.fillStyle = UI.ink; ctx.font = 'bold 16px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(CHAPTER_TITLES[ch], 86, y - 12);
+    ctx.fillText(CHAPTER_TITLES[ch], 86, y - 8);
     ctx.fillStyle = UI.faint; ctx.font = '13px ' + FONT;
-    ctx.fillText(biome.name, 86, y + 12);
+    ctx.fillText(biome.name, 86, y + 10);
     // connecting path
     ctx.strokeStyle = 'rgba(232,193,90,0.4)'; ctx.lineWidth = 3; ctx.setLineDash([7, 6]);
     ctx.beginPath(); ctx.moveTo(430, y); ctx.lineTo(430 + 7 * 104, y); ctx.stroke(); ctx.setLineDash([]);
@@ -83,11 +83,11 @@ export function drawCampaignScreen(ctx, G) {
       const cleared = G.cleared[idx], isFrontier = idx === frontier && !cleared, locked = idx > frontier;
       const hover = Math.hypot(G.mouse.px - cx, G.mouse.py - y) < 30;
       ctx.fillStyle = cleared ? '#3f7a3f' : isFrontier ? '#8a6524' : locked ? '#2a2d42' : '#39406b';
-      ctx.beginPath(); ctx.arc(cx, y, isFrontier ? 29 + Math.sin(G.time * 4) * 2 : 27, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, y, isFrontier ? 19 + Math.sin(G.time * 4) * 1.5 : 17, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = cleared ? '#8fe388' : isFrontier ? '#ffd24a' : locked ? '#454a6b' : '#8a92c4';
       ctx.lineWidth = hover && !locked ? 4 : 2.5; ctx.stroke();
-      centerText(ctx, cleared ? '✓' : locked ? '🔒' : String(s + 1), cx, y - 4, cleared ? 24 : 19, locked ? UI.faint : '#fff', true);
-      centerText(ctx, meta.objective === 'boss' ? 'BOSS' : meta.objective.toUpperCase(), cx, y + 15, 9.5, locked ? UI.faint : UI.gold, true);
+      centerText(ctx, cleared ? '✓' : locked ? '🔒' : String(s + 1), cx, y - 3, cleared ? 16 : 14, locked ? UI.faint : '#fff', true);
+      centerText(ctx, meta.objective === 'boss' ? 'BOSS' : meta.objective.toUpperCase(), cx, y + 10, 8, locked ? UI.faint : UI.gold, true);
       if (!locked) G.buttons.push({ id: 'mission-' + idx, x: cx - 30, y: y - 30, w: 60, h: 60 });
       if (hover && !locked) G._campaignTip = { cx, y, idx, name: meta.name, objective: meta.objective };
     }
@@ -152,8 +152,8 @@ export function drawResultOverlay(ctx, G) {
     centerText(ctx, 'RATING', VIEW_W / 2, 388, 13, UI.faint, true);
   }
   centerText(ctx, 'Rounds: ' + r.rounds + '      Enemies felled: ' + r.kills + '      Units lost: ' + r.lost, VIEW_W / 2, 424, 17, UI.ink, true);
-  centerText(ctx, b.meta.chapterTitle + ' · ' + b.meta.name + ' (' + (b.meta.index + 1) + '/48)', VIEW_W / 2, 452, 14, UI.dim);
-  if (r.won && b.meta.index < 47) drawButton(ctx, G, 'next-mission', VIEW_W / 2 - 260, 478, 240, 50, 'NEXT MISSION →', true);
+  centerText(ctx, b.meta.chapterTitle + ' · ' + b.meta.name + ' (' + (b.meta.index + 1) + '/96)', VIEW_W / 2, 452, 14, UI.dim);
+  if (r.won && b.meta.index < 95) drawButton(ctx, G, 'next-mission', VIEW_W / 2 - 260, 478, 240, 50, 'NEXT MISSION →', true);
   else drawButton(ctx, G, 'retry', VIEW_W / 2 - 260, 478, 240, 50, r.won ? 'PLAY AGAIN' : 'RETRY MISSION', true);
   drawButton(ctx, G, 'to-campaign', VIEW_W / 2 + 20, 478, 240, 50, 'Campaign map', false);
 }

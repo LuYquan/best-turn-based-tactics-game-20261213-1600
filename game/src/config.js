@@ -31,6 +31,12 @@ export const BIOMES = [
   { name: 'Ember Highlands', plain: '#8a6a52', plainAlt: '#7f614a', forest: '#5d4a34', water: '#b05a2e', sky: '#2e1a16' },
   { name: 'Drowned Fen', plain: '#5f7a5a', plainAlt: '#567050', forest: '#37503c', water: '#2e6b6b', sky: '#14261f' },
   { name: 'The Hollow Crown', plain: '#6a6480', plainAlt: '#605a76', forest: '#403c56', water: '#4a4a8a', sky: '#181428' },
+  { name: 'Saltwind Coast', plain: '#d8c690', plainAlt: '#cdb87f', forest: '#6a9a6a', water: '#2e8fb8', sky: '#16324a' },
+  { name: 'Crimson Steppe', plain: '#c98a5e', plainAlt: '#bd7f54', forest: '#7a5a3a', water: '#4a9a9e', sky: '#3a1e16' },
+  { name: 'Mistwood Deep', plain: '#6fae7a', plainAlt: '#64a26e', forest: '#2e6b46', water: '#3a7a9e', sky: '#122a24' },
+  { name: 'Obsidian Wastes', plain: '#7a7086', plainAlt: '#6e647c', forest: '#463e56', water: '#8a3a5e', sky: '#1c1426' },
+  { name: 'Gilded Savannah', plain: '#e0bc6a', plainAlt: '#d4ae5c', forest: '#8a9a4a', water: '#3a9ab8', sky: '#332a14' },
+  { name: 'Echoheart Sanctum', plain: '#8a7ab8', plainAlt: '#7d6dae', forest: '#4a3a7a', water: '#2eb8d8', sky: '#141030' },
 ];
 
 export function tileCenterX(col) { return BOARD_X + col * TILE + TILE / 2; }

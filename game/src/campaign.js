@@ -1,4 +1,4 @@
-// campaign.js — the 48-mission campaign: 6 chapters x 8 missions, seeded map generation.
+// campaign.js — the 96-mission campaign: 12 chapters x 8 missions, seeded map generation.
 import { COLS, ROWS, BIOMES } from './config.js';
 import { makeRng, seedFromString } from './rng.js';
 import { makeUnit } from './unit-classes.js';
@@ -6,6 +6,8 @@ import { makeUnit } from './unit-classes.js';
 export const CHAPTER_TITLES = [
   'I. The Verdant Marches', 'II. Sunscorch Flats', 'III. Frostbound Vale',
   'IV. Ember Highlands', 'V. The Drowned Fen', 'VI. The Hollow Crown',
+  'VII. Saltwind Coast', 'VIII. Crimson Steppe', 'IX. Mistwood Deep',
+  'X. Obsidian Wastes', 'XI. Gilded Savannah', 'XII. Echoheart Sanctum',
 ];
 const MISSION_NAMES = [
   'First Footsteps', 'The Broken Ford', 'Ambush at Dusk', 'Hold the Village',
@@ -20,6 +22,18 @@ const MISSION_NAMES = [
   'Mire Ambush', 'The Leper Fort', 'What the Water Keeps', 'Fenmother Rising',
   'The Hollow Stair', 'Echoes Unbound', 'The Court of Ghosts', 'A Crown of Teeth',
   'The Last Banner', 'Where Echoes Die', 'The Fallen March', 'Dawn, If Any',
+  'Salt on the Wind', 'The Tide Fort', 'Gulls and Spears', 'Harbor of Ghosts',
+  'The Drowned Lighthouse', 'Reef Ambush', 'Storm Banner', 'Leviathan Gate',
+  'Red Grass', 'The Khan Road', 'Ashes on the Steppe', 'Horse Thieves',
+  'The Broken Horde', 'Sunset Charge', 'Banner of Embers', 'Steppe Warlord',
+  'Mistwood Entry', 'The Root Maze', 'Stag of Thorns', 'Whispering Pines',
+  'The Druid Circle', 'Fog Ambush', 'Heartwood Siege', 'Elder Treant',
+  'Black Glass Fields', 'The Shattered Spire', 'Veins of Obsidian', 'Ash Wraiths',
+  'The Sunken Vault', 'Mirror Shards', 'Throne of Glass', 'Obsidian Tyrant',
+  'Golden Grass Sea', 'The Lion Ford', 'Sun Temple Road', 'Caravan Guard',
+  'The Gilded Ambush', 'Acacia Fort', 'Savannah Storm', 'Sun Warlord',
+  'Sanctum Stair', 'Hall of Echoes', 'The First Ghost', 'Resonance Trial',
+  'Echoes Ascendant', 'The Mirror Court', 'Heart of the March', 'The Final Echo',
 ];
 export const OBJECTIVES = {
   rout: 'Rout the enemy force',
@@ -36,6 +50,12 @@ const CHAPTER_MIX = [
   { forest: 3, hill: 12, mountain: 10, marsh: 0, village: 1, fort: 2, river: false },
   { forest: 10, hill: 3, mountain: 1, marsh: 14, village: 2, fort: 1, river: true },
   { forest: 8, hill: 8, mountain: 7, marsh: 5, village: 1, fort: 3, river: true },
+  { forest: 8, hill: 5, mountain: 3, marsh: 6, village: 3, fort: 1, river: true },
+  { forest: 5, hill: 12, mountain: 5, marsh: 0, village: 2, fort: 2, river: false },
+  { forest: 22, hill: 4, mountain: 3, marsh: 6, village: 1, fort: 1, river: true },
+  { forest: 4, hill: 8, mountain: 14, marsh: 2, village: 1, fort: 3, river: false },
+  { forest: 9, hill: 10, mountain: 4, marsh: 0, village: 3, fort: 1, river: true },
+  { forest: 10, hill: 8, mountain: 8, marsh: 8, village: 2, fort: 4, river: true },
 ];
 const ENEMY_POOLS = [
   ['brute', 'brute', 'archer', 'spear'],
@@ -44,6 +64,12 @@ const ENEMY_POOLS = [
   ['golem', 'hexer', 'brute', 'archer'],
   ['wraith', 'hexer', 'rogue', 'brute'],
   ['wraith', 'golem', 'hexer', 'rogue', 'brute'],
+  ['rogue', 'archer', 'brute', 'hexer'],
+  ['brute', 'spear', 'rogue', 'archer'],
+  ['wraith', 'rogue', 'hexer', 'spear'],
+  ['golem', 'wraith', 'hexer', 'brute'],
+  ['spear', 'brute', 'archer', 'rogue'],
+  ['wraith', 'golem', 'hexer', 'rogue', 'brute', 'spear'],
 ];
 
 export function missionMeta(index) {
@@ -64,7 +90,7 @@ export function missionMeta(index) {
     level: 1 + chapter + Math.floor(slot / 3),
   };
 }
-export const MISSION_COUNT = 48;
+export const MISSION_COUNT = 96;
 
 function generateMap(rng, chapter) {
   const mix = CHAPTER_MIX[chapter];
@@ -102,6 +128,12 @@ const ROSTER_BY_CHAPTER = [
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider'],
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue'],
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
+  ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],
   ['blade', 'spear', 'archer', 'mage', 'cleric', 'rider', 'rogue', 'golem'],

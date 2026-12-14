@@ -11,10 +11,10 @@ import { classOf } from './unit-classes.js';
 import { sfx } from './audio.js';
 
 export function newGameState() {
-  let cleared = new Array(48).fill(false);
+  let cleared = new Array(96).fill(false);
   try {
     const saved = window.localStorage.getItem('echoes-cleared');
-    if (saved) { const arr = JSON.parse(saved); if (Array.isArray(arr) && arr.length === 48) cleared = arr.map(Boolean); }
+    if (saved) { const arr = JSON.parse(saved); if (Array.isArray(arr) && arr.length === 96) cleared = arr.map(Boolean); }
   } catch (e) { /* headless or blocked storage: in-memory progress still works */ }
   return {
     screen: 'title', help: false, cleared, currentMission: 0,

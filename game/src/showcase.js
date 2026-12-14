@@ -21,7 +21,7 @@ function stageEcho(G, unit, x, y) {
 }
 
 function stageCover(G) {
-  startMission(G, 36); // Chapter V, the Drowned Fen: river, marsh, full 8-unit roster
+  startMission(G, 84); // Chapter XI, Gilded Savannah: bright ground, full 8-unit roster
   const b = G.battle;
   b.rng = makeRng(12345); b.round = 4;
   const blade = place(G, 'blade', 'player', 6, 5, 0.82, 'forest');
@@ -83,9 +83,9 @@ function stageEchoStrike(G) {
 }
 
 function stageCampaign(G) {
-  G.cleared = G.cleared.map((_, i) => i < 14);
+  G.cleared = G.cleared.map((_, i) => i < 40);
   G.screen = 'campaign';
-  G.mouse.px = 430 + 6 * 104; G.mouse.py = 128 + 88; // hover the frontier mission
+  G.mouse.px = 430 + 0 * 104; G.mouse.py = 116 + 5 * 46; // hover the frontier mission
 }
 
 function stageVictory(G) {

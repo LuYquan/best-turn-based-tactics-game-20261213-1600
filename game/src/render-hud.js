@@ -36,7 +36,7 @@ export function drawTopBar(ctx, G) {
   ctx.beginPath(); ctx.moveTo(0, 70); ctx.lineTo(VIEW_W, 70); ctx.stroke();
   ctx.fillStyle = UI.gold; ctx.font = 'bold 21px ' + SERIF; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('ECHOES OF THE FALLEN MARCH', 16, 22);
-  text(ctx, b.meta.chapterTitle + '  ·  ' + b.meta.name + '  (' + (b.meta.index + 1) + '/48)', 16, 48, 14, UI.dim);
+  text(ctx, b.meta.chapterTitle + '  ·  ' + b.meta.name + '  (' + (b.meta.index + 1) + '/96)', 16, 48, 14, UI.dim);
   // round + objective
   const phaseLabel = b.phase === 'player' ? 'YOUR PHASE' : b.phase === 'enemy' ? 'ENEMY PHASE' : b.phase === 'echo' ? 'ECHO PHASE' : 'BATTLE OVER';
   const phaseColor = b.phase === 'player' ? UI.green : b.phase === 'enemy' ? UI.red : UI.cyan;
@@ -169,5 +169,5 @@ export function drawBottomBar(ctx, G) {
   ctx.fillStyle = UI.dim; ctx.font = '14px ' + FONT;
   ctx.fillText('Mouse: click unit → blue tile → red enemy.   Keys: Arrows/WASD cursor · Enter confirm · Esc cancel/undo · Tab next unit · E end turn · H help · M mute', 16, 686);
   ctx.fillStyle = UI.faint;
-  ctx.fillText('48 missions · 6 chapters · 12 classes · 9 terrains', 16, 708);
+  ctx.fillText('96 missions · 12 chapters · 12 classes · 9 terrains', 16, 708);
 }
